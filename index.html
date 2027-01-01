@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>YonoRummyOne Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #192232;
+      --border: #263248;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --primary: #3b82f6;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+    }
+
+    .btn-green {
+      background: var(--accent);
+      color: #06210f;
+    }
+
+    .btn-green:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .app-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .app-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .login-box {
+      max-width: 420px;
+      margin: 40px auto;
+    }
+
+    .count-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="card login-box">
+      <div class="title" style="margin-bottom: 6px;">Admin Login</div>
+      <div class="subtitle" style="margin-bottom: 14px;">
+        Apne device mein login karke apps manage aur <code>data.js</code> download karein.
+      </div>
+
+      <div class="field">
+        <label for="pinInput">Admin PIN / Password</label>
+        <input type="password" id="pinInput" placeholder="PIN ya password daalein" />
+      </div>
+
+      <div class="btn-row">
+        <button id="loginBtn" class="btn-green" style="width: 100%;">Login</button>
+      </div>
+
+      <div class="btn-row" style="margin-top: 12px;">
+        <button id="changePinBtn" class="btn-ghost btn-sm" type="button">PIN / Password Badlein</button>
+      </div>
+
+      <div class="subtitle" style="margin-top: 10px; font-size: 12px;">
+        Default PIN: <strong>1492027</strong>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminScreen" class="hidden">
+      <div class="header">
+        <div>
+          <div class="title">YonoRummyOne Admin</div>
+          <div class="subtitle">Apps edit karein aur <code>data.js</code> download karke public site repo mein upload karein</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span id="appCountBadge" class="count-pill">0 Apps</span>
+          <button id="downloadDataBtn" class="btn-green btn-sm">Download data.js</button>
+          <button id="logoutBtn" class="btn-ghost btn-sm">Logout</button>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="card">
+        <div style="font-weight: 700; margin-bottom: 6px;">Quick Actions</div>
+        <div class="subtitle" style="margin-bottom: 10px;">
+          Demo apps hatane ke liye neeche wale button par tap karein, phir <strong>Download data.js</strong> dabakar file phone mein save kar lein.
+        </div>
+        <div class="btn-row">
+          <button id="clearAllBtn" class="btn-danger btn-sm" type="button">Sab Demo / Purane Apps Hatayein</button>
+          <button id="newPinInsideBtn" class="btn-ghost btn-sm" type="button">Login PIN Badlein</button>
+        </div>
+      </div>
+
+      <!-- ADD / EDIT APP FORM -->
+      <div class="card">
+        <div id="formTitle" style="font-weight: 700; font-size: 16px; margin-bottom: 12px;">Naya App Add Karein</div>
+        <form id="appForm">
+          <input type="hidden" id="editIndex" value="-1" />
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="appName">App Name *</label>
+              <input type="text" id="appName" required placeholder="e.g. Yono Rummy Pro" />
+            </div>
+
+            <div class="field">
+              <label for="appCode">Short Code / Icon Text</label>
+              <input type="text" id="appCode" maxlength="3" placeholder="e.g. YR" />
+            </div>
+
+            <div class="field">
+              <label for="appVersion">Version</label>
+              <input type="text" id="appVersion" placeholder="e.g. v2.5.0" />
+            </div>
+
+            <div class="field">
+              <label for="appSize">Size</label>
+              <input type="text" id="appSize" placeholder="e.g. 52 MB" />
+            </div>
+
+            <div class="field">
+              <label for="appBonus">Sign-Up Bonus</label>
+              <input type="text" id="appBonus" placeholder="e.g. ₹51" />
+            </div>
+
+            <div class="field">
+              <label for="appMinWithdraw">Min. Withdrawal</label>
+              <input type="text" id="appMinWithdraw" placeholder="e.g. ₹100" />
+            </div>
+
+            <div class="field">
+              <label for="appCategory">Category Tag</label>
+              <select id="appCategory">
+                <option value="Top Rated">Top Rated</option>
+                <option value="New Launch">New Launch</option>
+                <option value="High Bonus">High Bonus</option>
+                <option value="All Apps">All Apps</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="appUpdated">Updated Label</label>
+              <input type="text" id="appUpdated" placeholder="e.g. Updated Today" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="appDownload">Download Link (URL) *</label>
+            <input type="url" id="appDownload" required placeholder="https://..." />
+          </div>
+
+          <div class="field">
+            <label for="appNote">Short Description / Note</label>
+            <textarea id="appNote" rows="2" placeholder="App ke baare mein chhoti jaankari..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" id="saveAppBtn" class="btn-green">Save App</button>
+            <button type="button" id="cancelEditBtn" class="btn-ghost hidden">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- APPS LIST -->
+      <div class="card">
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 10px;">Current Apps List</div>
+        <div id="appsList"></div>
+      </div>
+
+      <!-- PREVIEW GENERATED data.js -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <div style="font-weight: 700;">Generated <code>data.js</code> Preview</div>
+          <button id="copyCodeBtn" class="btn-ghost btn-sm" type="button">Copy Code</button>
+        </div>
+        <textarea id="codePreview" rows="10" readonly style="font-family: monospace; font-size: 12px;"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const PIN_KEY = "yro_admin_pin_v1";
+    const AUTH_KEY = "yro_admin_logged_in_v1";
+    const APPS_KEY = "yro_admin_apps_v1";
+    const DEFAULT_PIN = "1492027";
+
+    const DEFAULT_APPS = [
+      {
+        id: "yonorummyone-featured",
+        name: "YonoRummyOne Featured",
+        code: "YF",
+        version: "v2.4.8",
+        size: "54 MB",
+        bonus: "₹41 - ₹51",
+        minWithdraw: "₹100",
+        category: "Top Rated",
+        updated: "Updated Today",
+        downloadUrl: "https://example.com/download-1",
+        note: "Featured listing entry."
+      },
+      {
+        id: "yono-slots",
+        name: "Yono Slots",
+        code: "YS",
+        version: "v1.9.2",
+        size: "48 MB",
+        bonus: "₹50",
+        minWithdraw: "₹100",
+        category: "New Launch",
+        updated: "Updated Today",
+        downloadUrl: "https://example.com/download-2",
+        note: "New launch listing entry."
+      }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2500);
+    }
+
+    function getPin() {
+      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+    }
+
+    function setPin(newPin) {
+      localStorage.setItem(PIN_KEY, newPin);
+    }
+
+    function loadApps() {
+      const raw = localStorage.getItem(APPS_KEY);
+      if (!raw) {
+        localStorage.setItem(APPS_KEY, JSON.stringify(DEFAULT_APPS));
+        return [...DEFAULT_APPS];
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAppsToStorage(list) {
+      localStorage.setItem(APPS_KEY, JSON.stringify(list));
+      renderAll();
+    }
+
+    function slugify(str) {
+      return (str || "app")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "app";
+    }
+
+    function makeCode(name, codeInput) {
+      const clean = (codeInput || "").trim().toUpperCase();
+      if (clean) return clean.slice(0, 3);
+      const words = (name || "AP").trim().split(/\s+/);
+      if (words.length >= 2) {
+        return (words[0][0] + words[1][0]).toUpperCase();
+      }
+      return (name || "AP").slice(0, 2).toUpperCase();
+    }
+
+    function buildDataJsContent(apps) {
+      return `const APPS = ${JSON.stringify(apps, null, 2)};
+
+window.APPS_DATA = APPS;
+`;
+    }
+
+    function renderAppsList(apps) {
+      const listEl = document.getElementById("appsList");
+      const countEl = document.getElementById("appCountBadge");
+      countEl.textContent = `${apps.length} ${apps.length === 1 ? "App" : "Apps"}`;
+
+      if (!apps.length) {
+        listEl.innerHTML = `<div class="subtitle">Koi app list mein nahi hai. Upar form se naya app add karein.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = apps.map((app, idx) => `
+        <div class="app-item">
+          <div class="app-top">
+            <div>
+              <strong>${escapeHtml(app.name)}</strong>
+              <span class="badge">${escapeHtml(app.category || "All Apps")}</span>
+            </div>
+            <span class="subtitle">${escapeHtml(app.code || "")}</span>
+          </div>
+          <div class="meta">
+            ${escapeHtml(app.version || "")} • ${escapeHtml(app.size || "")} • Bonus: ${escapeHtml(app.bonus || "-")} • Min: ${escapeHtml(app.minWithdraw || "-")}
+          </div>
+          <div class="meta" style="word-break: break-all;">
+            Link: ${escapeHtml(app.downloadUrl || "")}
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-ghost btn-sm" onclick="startEdit(${idx})">Edit</button>
+            <button type="button" class="btn-danger btn-sm" onclick="deleteApp(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      const apps = loadApps();
+      renderAppsList(apps);
+      document.getElementById("codePreview").value = buildDataJsContent(apps);
+    }
+
+    function resetForm() {
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("formTitle").textContent = "Naya App Add Karein";
+      document.getElementById("saveAppBtn").textContent = "Save App";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      document.getElementById("appForm").reset();
+    }
+
+    window.startEdit = function(index) {
+      const apps = loadApps();
+      const item = apps[index];
+      if (!item) return;
+
+      document.getElementById("editIndex").value = String(index);
+      document.getElementById("formTitle").textContent = "App Edit Karein";
+      document.getElementById("saveAppBtn").textContent = "Update App";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+
+      document.getElementById("appName").value = item.name || "";
+      document.getElementById("appCode").value = item.code || "";
+      document.getElementById("appVersion").value = item.version || "";
+      document.getElementById("appSize").value = item.size || "";
+      document.getElementById("appBonus").value = item.bonus || "";
+      document.getElementById("appMinWithdraw").value = item.minWithdraw || "";
+      document.getElementById("appCategory").value = item.category || "Top Rated";
+      document.getElementById("appUpdated").value = item.updated || "Updated Today";
+      document.getElementById("appDownload").value = item.downloadUrl || "";
+      document.getElementById("appNote").value = item.note || "";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteApp = function(index) {
+      const apps = loadApps();
+      const target = apps[index];
+      if (!target) return;
+      if (!confirm(`"${target.name}" ko hataana hai?`)) return;
+      apps.splice(index, 1);
+      saveAppsToStorage(apps);
+      showToast("App hata diya gaya");
+    };
+
+    function downloadDataJs() {
+      const apps = loadApps();
+      const content = buildDataJsContent(apps);
+      const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "data.js";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("data.js download ho gaya");
+    }
+
+    function updatePinFlow() {
+      const nextPin = prompt("Naya PIN / Password daalein (kam se kam 4 character):");
+      if (!nextPin) return;
+      const trimmed = nextPin.trim();
+      if (trimmed.length < 4) {
+        showToast("PIN kam se kam 4 character ka rakhein");
+        return;
+      }
+      setPin(trimmed);
+      showToast("Naya PIN save ho gaya");
+    }
+
+    function checkAuth() {
+      const loggedIn = sessionStorage.getItem(AUTH_KEY) === "1";
+      document.getElementById("loginScreen").classList.toggle("hidden", loggedIn);
+      document.getElementById("adminScreen").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) {
+        renderAll();
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === getPin()) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        document.getElementById("pinInput").value = "";
+        checkAuth();
+        showToast("Login safal raha");
+      } else {
+        showToast("Galat PIN / Password");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      resetForm();
+      checkAuth();
+      showToast("Logout ho gaya");
+    });
+
+    document.getElementById("changePinBtn").addEventListener("click", updatePinFlow);
+    document.getElementById("newPinInsideBtn").addEventListener("click", updatePinFlow);
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+    document.getElementById("appForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const apps = loadApps();
+      const editIndex = Number(document.getElementById("editIndex").value);
+      const name = document.getElementById("appName").value.trim();
+      const downloadUrl = document.getElementById("appDownload").value.trim();
+
+      if (!name || !downloadUrl) {
+        showToast("App Name aur Download Link zaroori hai");
+        return;
+      }
+
+      const existing = editIndex >= 0 ? apps[editIndex] : null;
+      const record = {
+        id: existing?.id || slugify(name),
+        name,
+        code: makeCode(name, document.getElementById("appCode").value),
+        version: document.getElementById("appVersion").value.trim() || "v1.0.0",
+        size: document.getElementById("appSize").value.trim() || "45 MB",
+        bonus: document.getElementById("appBonus").value.trim() || "₹0",
+        minWithdraw: document.getElementById("appMinWithdraw").value.trim() || "₹100",
+        category: document.getElementById("appCategory").value,
+        updated: document.getElementById("appUpdated").value.trim() || "Updated Today",
+        downloadUrl,
+        note: document.getElementById("appNote").value.trim()
+      };
+
+      if (editIndex >= 0) {
+        apps[editIndex] = record;
+        showToast("App update ho gaya");
+      } else {
+        apps.unshift(record);
+        showToast("Naya app add ho gaya");
+      }
+
+      saveAppsToStorage(apps);
+      resetForm();
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      if (!confirm("Kya aap saare current/demo apps hata kar khali list shuru karna chahte hain?")) return;
+      saveAppsToStorage([]);
+      showToast("Saare demo apps hata diye gaye");
+    });
+
+    document.getElementById("downloadDataBtn").addEventListener("click", downloadDataJs);
+
+    document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+      const text = document.getElementById("codePreview").value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("data.js code copy ho gaya");
+      } catch {
+        showToast("Neeche box se manually copy kar lein");
+      }
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>
