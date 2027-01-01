@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YonoRummyOne — Admin Panel</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">YR</span>
+        <div>
+          <div class="brand-title">YonoRummyOne Admin</div>
+          <div class="brand-status" id="syncStatus">Draft ready • Manual Publish</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="loadGitHubBtn" title="GitHub se live data load karein">Load Live</button>
+        <button type="button" class="btn btn-publish btn-sm" id="topPublishBtn">Publish</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Admin sections">
+      <button type="button" class="tab-btn active" data-tab="apps">Apps (<span id="tabAppsCount">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="news">News (<span id="tabNewsCount">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="banner">Banner &amp; SEO</button>
+      <button type="button" class="tab-btn" data-tab="siteFaqs">Site FAQs</button>
+      <button type="button" class="tab-btn" data-tab="publish">GitHub Publish</button>
+    </nav>
+  </header>
+
+  <!-- Toast Message -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Main Workspace -->
+  <main class="container">
+
+    <!-- Unsaved Banner -->
+    <div class="unsaved-bar hidden" id="unsavedBar">
+      <span><strong>Pending changes:</strong> Draft phone mein save hai, website par abhi push nahi hua.</span>
+      <button type="button" class="btn btn-publish btn-sm" id="barPublishBtn">Publish Now</button>
+    </div>
+
+    <!-- ==================== TAB 1: APPS ==================== -->
+    <section class="panel active" id="panel-apps">
+      <div class="panel-head">
+        <div>
+          <h1>App Listing Manager</h1>
+          <p class="subtext">Basics, SEO Meta, HTML Body, Danger Alert, Winning Tips aur FAQs ek hi jagah manage karein.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="newAppBtn">+ Add New App</button>
+      </div>
+
+      <!-- Existing Apps List -->
+      <div class="card">
+        <div class="card-head">
+          <h2>All Listed Apps</h2>
+          <input type="search" id="adminAppSearch" class="input input-sm" placeholder="Filter app...">
+        </div>
+        <div class="item-list" id="adminAppsList"></div>
+      </div>
+
+      <!-- App Editor Form -->
+      <form class="card editor-card" id="appForm" autocomplete="off">
+        <div class="card-head">
+          <h2 id="appFormTitle">Add New App</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetAppFormBtn">Reset Form</button>
+        </div>
+
+        <input type="hidden" id="appEditIndex" value="-1">
+
+        <!-- Section 1: App Basics -->
+        <details class="acc-section" open>
+          <summary>1. App Basics &amp; Referral Link</summary>
+          <div class="acc-body">
+            <div class="grid-2">
+              <div class="field">
+                <label for="appName">App Name *</label>
+                <input type="text" id="appName" class="input" placeholder="e.g. Yono Rummy" required>
+              </div>
+              <div class="field">
+                <label for="appId">URL Slug / ID *</label>
+                <input type="text" id="appId" class="input" placeholder="e.g. yono-rummy" required>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="appCategory">Category</label>
+                <select id="appCategory" class="input">
+                  <option value="top">Top Rated</option>
+                  <option value="new">New Launch</option>
+                  <option value="bonus">High Bonus</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="appTag">Badge Tag</label>
+                <input type="text" id="appTag" class="input" placeholder="e.g. Top Rated / New">
+              </div>
+              <div class="field">
+                <label for="appUpdatedAt">Updated Label</label>
+                <input type="text" id="appUpdatedAt" class="input" placeholder="e.g. Today / 01 Jan 2027">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="appVersion">Version</label>
+                <input type="text" id="appVersion" class="input" placeholder="e.g. v2.4.8">
+              </div>
+              <div class="field">
+                <label for="appSize">File Size</label>
+                <input type="text" id="appSize" class="input" placeholder="e.g. 54 MB">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="appBonus">Sign-Up Bonus</label>
+                <input type="text" id="appBonus" class="input" placeholder="e.g. ₹41 – ₹51">
+              </div>
+              <div class="field">
+                <label for="appMinWithdraw">Min. Withdrawal</label>
+                <input type="text" id="appMinWithdraw" class="input" placeholder="e.g. ₹100">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="appDownloadUrl">Referral Download URL *</label>
+              <input type="url" id="appDownloadUrl" class="input" placeholder="https://..." required>
+            </div>
+
+            <div class="field">
+              <label for="appIcon">Compressed WebP Icon URL / Path</label>
+              <div class="icon-input-row">
+                <input type="text" id="appIcon" class="input" placeholder="e.g. icons/yono-rummy.webp ya https://...">
+                <div class="mini-preview" id="appIconPreview">IMG</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="appSummary">Short Summary (Card / Intro)</label>
+              <textarea id="appSummary" class="textarea" rows="2" placeholder="1-2 lines mein app ka short intro..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="appHighlights">Key Highlights (Har nayi line ek bullet point banegi)</label>
+              <textarea id="appHighlights" class="textarea" rows="3" placeholder="Latest stable Android build&#10;Instant mobile binding bonus&#10;Minimum withdrawal ₹100"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 2: SEO (Meta Title, Meta Description, Keywords) -->
+        <details class="acc-section" open>
+          <summary>2. SEO — Meta Title, Description &amp; Keywords</summary>
+          <div class="acc-body">
+            <div class="field">
+              <div class="label-row">
+                <label for="appMetaTitle">Meta Title</label>
+                <span class="char-count" id="metaTitleCount">0 / 60</span>
+              </div>
+              <input type="text" id="appMetaTitle" class="input" placeholder="e.g. Yono Rummy Download — Latest Version, ₹51 Bonus &amp; Guide">
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="appMetaDesc">Meta Description</label>
+                <span class="char-count" id="metaDescCount">0 / 160</span>
+              </div>
+              <textarea id="appMetaDesc" class="textarea" rows="3" placeholder="Search results mein dikhne wala clean SEO description..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="appMetaKeywords">Meta Keywords (Comma se alag karke likhein)</label>
+              <textarea id="appMetaKeywords" class="textarea" rows="2" placeholder="yono rummy, yono rummy bonus, yono rummy latest version, yono apps list"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 3: HTML Body -->
+        <details class="acc-section" open>
+          <summary>3. HTML Body Content</summary>
+          <div class="acc-body">
+            <div class="html-toolbar">
+              <button type="button" class="tool-chip" data-insert="h2">+ H2 Heading</button>
+              <button type="button" class="tool-chip" data-insert="p">+ Paragraph</button>
+              <button type="button" class="tool-chip" data-insert="ul">+ Bullet List</button>
+              <button type="button" class="tool-chip" data-insert="strong">+ Bold</button>
+              <button type="button" class="tool-chip tool-chip-accent" id="toggleHtmlPreviewBtn">Preview HTML</button>
+            </div>
+
+            <div class="field">
+              <label for="appHtmlBody">Full HTML Body (Article / Features / Guide)</label>
+              <textarea id="appHtmlBody" class="textarea code-textarea" rows="7" placeholder="<h2>About This App</h2>&#10;<p>Yahan apna complete SEO HTML article paste ya likh sakte hain...</p>"></textarea>
+            </div>
+
+            <div class="html-preview-box hidden" id="htmlPreviewBox"></div>
+          </div>
+        </details>
+
+        <!-- Section 4: Danger / Warning Alert & Winning Tips -->
+        <details class="acc-section" open>
+          <summary>4. Danger / Warning Alert &amp; Winning Tips</summary>
+          <div class="acc-body">
+            <div class="alert-group danger-group">
+              <div class="group-label">Danger / Risk Warning Box (Red Alert)</div>
+              <div class="field">
+                <label for="appDangerTitle">Alert Heading</label>
+                <input type="text" id="appDangerTitle" class="input" placeholder="e.g. Important Risk Warning / Danger Notice">
+              </div>
+              <div class="field">
+                <label for="appDangerAlert">Danger / Warning Message (Khali chhodoge toh box hide rahega)</label>
+                <textarea id="appDangerAlert" class="textarea" rows="3" placeholder="e.g. Is app mein financial risk ho sakta hai. 18+ users hi zimmedari se use karein aur fake clone links se bachein."></textarea>
+              </div>
+            </div>
+
+            <div class="alert-group tips-group">
+              <div class="group-label">Winning Tips / Pro Tips Box (Green Box)</div>
+              <div class="field">
+                <label for="appTipsTitle">Tips Heading</label>
+                <input type="text" id="appTipsTitle" class="input" placeholder="e.g. Winning Tips &amp; Smart Rules">
+              </div>
+              <div class="field">
+                <label for="appWinningTips">Winning Tips (Har nayi line ek tip point banegi)</label>
+                <textarea id="appWinningTips" class="textarea" rows="4" placeholder="Shuruat mein sirf welcome bonus se practice karein&#10;Apna daily budget fix rakhein aur limit cross na karein&#10;Verified link se hi latest version update rakhein"></textarea>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 5: App-Specific FAQs -->
+        <details class="acc-section" open>
+          <summary>5. App FAQs (<span id="appFaqCount">0</span>)</summary>
+          <div class="acc-body">
+            <div class="faq-editor-list" id="appFaqEditorList"></div>
+            <button type="button" class="btn btn-outline btn-sm" id="addAppFaqBtn">+ Add FAQ Question</button>
+          </div>
+        </details>
+
+        <div class="form-footer">
+          <button type="submit" class="btn btn-primary btn-lg" id="saveAppBtn">Save App to Draft</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 2: NEWS ==================== -->
+    <section class="panel" id="panel-news">
+      <div class="panel-head">
+        <div>
+          <h1>News &amp; Updates Manager</h1>
+          <p class="subtext">16:9 photo ke saath daily app news, updates aur safety alerts manage karein.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="newNewsBtn">+ Add News</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Published News Posts</h2>
+        </div>
+        <div class="item-list" id="adminNewsList"></div>
+      </div>
+
+      <form class="card editor-card" id="newsForm" autocomplete="off">
+        <div class="card-head">
+          <h2 id="newsFormTitle">Add News Post</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetNewsFormBtn">Reset</button>
+        </div>
+
+        <input type="hidden" id="newsEditIndex" value="-1">
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="newsTag">Tag / Category</label>
+            <input type="text" id="newsTag" class="input" placeholder="e.g. App Update / Guide / Alert" required>
+          </div>
+          <div class="field">
+            <label for="newsDate">Publish Date</label>
+            <input type="text" id="newsDate" class="input" placeholder="e.g. 01 Jan 2027" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="newsTitle">News Headline *</label>
+          <input type="text" id="newsTitle" class="input" placeholder="e.g. Yono Rummy v2.4.8 Update Released" required>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="newsImage">16:9 Photo URL / WebP Path</label>
+            <input type="text" id="newsImage" class="input" placeholder="e.g. news/update-1.webp ya https://...">
+          </div>
+          <div class="field">
+            <label for="newsImageAlt">Photo Alt Text (SEO)</label>
+            <input type="text" id="newsImageAlt" class="input" placeholder="e.g. Yono Rummy Update Cover">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="newsExcerpt">Short Excerpt (Card par dikhega) *</label>
+          <textarea id="newsExcerpt" class="textarea" rows="2" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="newsContent">Full News Content *</label>
+          <textarea id="newsContent" class="textarea" rows="5" required></textarea>
+        </div>
+
+        <div class="form-footer">
+          <button type="submit" class="btn btn-primary btn-lg">Save News to Draft</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 3: BANNER & SITE SEO ==================== -->
+    <section class="panel" id="panel-banner">
+      <div class="panel-head">
+        <div>
+          <h1>Top Banner &amp; Homepage SEO</h1>
+          <p class="subtext">Site ka naam, top promo banner aur homepage meta tags yahan se update karein.</p>
+        </div>
+      </div>
+
+      <form class="card editor-card" id="siteConfigForm" autocomplete="off">
+        <h2>Brand &amp; Contact</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="cfgBrandName">Brand Name</label>
+            <input type="text" id="cfgBrandName" class="input" required>
+          </div>
+          <div class="field">
+            <label for="cfgBrandShort">Short Logo Letters</label>
+            <input type="text" id="cfgBrandShort" class="input" maxlength="3" required>
+          </div>
+          <div class="field">
+            <label for="cfgEmail">Support Email</label>
+            <input type="email" id="cfgEmail" class="input" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfgTagline">Header Tagline</label>
+          <input type="text" id="cfgTagline" class="input">
+        </div>
+
+        <hr class="divider">
+        <h2>Homepage SEO Meta Tags</h2>
+        <div class="field">
+          <label for="cfgMetaTitle">Homepage Meta Title</label>
+          <input type="text" id="cfgMetaTitle" class="input" placeholder="YonoRummyOne — Verified Yono Apps List, Updates &amp; News">
+        </div>
+        <div class="field">
+          <label for="cfgMetaDesc">Homepage Meta Description</label>
+          <textarea id="cfgMetaDesc" class="textarea" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label for="cfgMetaKeywords">Homepage Meta Keywords</label>
+          <textarea id="cfgMetaKeywords" class="textarea" rows="2"></textarea>
+        </div>
+
+        <hr class="divider">
+        <h2>Top Banner Setup</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgBannerImage">Banner Image URL / WebP (Khali = Text Banner)</label>
+            <input type="text" id="cfgBannerImage" class="input" placeholder="e.g. banner.webp">
+          </div>
+          <div class="field">
+            <label for="cfgBannerLink">Banner Click Link</label>
+            <input type="text" id="cfgBannerLink" class="input" placeholder="#apps ya https://...">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgBannerBadge">Banner Badge</label>
+            <input type="text" id="cfgBannerBadge" class="input">
+          </div>
+          <div class="field">
+            <label for="cfgBannerBtn">Button Text</label>
+            <input type="text" id="cfgBannerBtn" class="input">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfgBannerTitle">Banner Headline</label>
+          <input type="text" id="cfgBannerTitle" class="input">
+        </div>
+
+        <div class="field">
+          <label for="cfgBannerSub">Banner Subtitle</label>
+          <textarea id="cfgBannerSub" class="textarea" rows="2"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="cfgBannerMeta">Banner Bottom Note</label>
+          <input type="text" id="cfgBannerMeta" class="input">
+        </div>
+
+        <div class="form-footer">
+          <button type="submit" class="btn btn-primary btn-lg">Save Settings to Draft</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 4: SITE FAQS ==================== -->
+    <section class="panel" id="panel-siteFaqs">
+      <div class="panel-head">
+        <div>
+          <h1>Homepage General FAQs</h1>
+          <p class="subtext">Website ke neeche dikhne wale common FAQs manage karein.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="addSiteFaqBtn">+ Add FAQ</button>
+      </div>
+
+      <div class="card">
+        <div class="faq-editor-list" id="siteFaqEditorList"></div>
+        <div class="form-footer">
+          <button type="button" class="btn btn-primary btn-lg" id="saveSiteFaqsBtn">Save Site FAQs to Draft</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: GITHUB PUBLISH ==================== -->
+    <section class="panel" id="panel-publish">
+      <div class="panel-head">
+        <div>
+          <h1>Single-Click GitHub Publish</h1>
+          <p class="subtext">Har edit par auto-push nahi hoga. Saare changes check karke ek click mein live website update karein.</p>
+        </div>
+      </div>
+
+      <div class="card editor-card">
+        <h2>Public Website Repository Connection</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ghOwner">GitHub Username</label>
+            <input type="text" id="ghOwner" class="input" placeholder="yonorummyone-ux">
+          </div>
+          <div class="field">
+            <label for="ghRepo">Public Repo Name</label>
+            <input type="text" id="ghRepo" class="input" placeholder="YonoRummyone-">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="ghBranch">Branch Name</label>
+            <input type="text" id="ghBranch" class="input" placeholder="main">
+          </div>
+          <div class="field">
+            <label for="ghPath">Target Data File</label>
+            <input type="text" id="ghPath" class="input" placeholder="data.js">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ghToken">GitHub Personal Access Token (Sirf tumhare phone ke browser mein save hoga)</label>
+          <input type="password" id="ghToken" class="input" placeholder="ghp_xxxxxxxxxxxx ya github_pat_xxxx">
+          <span class="hint">Token kisi code file mein save nahi hota — sirf is device par local rehta hai.</span>
+        </div>
+
+        <div class="publish-actions">
+          <button type="button" class="btn btn-outline" id="saveGhConfigBtn">Save Connection</button>
+          <button type="button" class="btn btn-outline" id="pullGhBtn">Load Live data.js</button>
+          <button type="button" class="btn btn-publish" id="publishGhBtn">Publish All Changes (1 Click)</button>
+        </div>
+
+        <hr class="divider">
+
+        <h2>Offline / Manual Backup</h2>
+        <p class="subtext" style="margin-bottom:10px;">Agar bina token ke manual upload karna ho, toh yahan se ready <code>data.js</code> download ya copy kar sakte ho.</p>
+        <div class="publish-actions">
+          <button type="button" class="btn btn-outline" id="downloadDataBtn">Download data.js</button>
+          <button type="button" class="btn btn-outline" id="copyDataBtn">Copy data.js Code</button>
+          <button type="button" class="btn btn-danger-outline" id="resetDraftBtn">Reset Local Draft</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>
